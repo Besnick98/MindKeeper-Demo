@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>MindKeeper Mini-App</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+h1, h2 { color: #2c3e50; }
+table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+th { background-color: #2c3e50; color: white; }
+button { padding: 5px 10px; margin: 2px; cursor: pointer; }
+.status-Basis { background-color: #3498db; color: white; padding: 3px 6px; border-radius: 4px; cursor:pointer; }
+.status-PRO { background-color: #27ae60; color: white; padding: 3px 6px; border-radius: 4px; cursor:pointer; }
+.status-Veroeffentlicht { background-color: #f39c12; color: white; padding: 3px 6px; border-radius: 4px; cursor:pointer; }
+.reminder-popup { display: none; position: fixed; top: 20%; left: 50%; transform: translateX(-50%); background: #f1c40f; padding: 20px; border-radius: 10px; box-shadow: 0px 0px 10px #888; z-index:1000; }
+.close-btn { float: right; cursor: pointer; font-weight: bold; }
+.kpi-box { background: #ecf0f1; padding: 10px; margin-bottom: 10px; border-radius: 6px; display:inline-block; margin-right:10px;}
+input { width: 50px; }
+</style>
+</head>
+<body>
+
+<h1>MindKeeper Mini-App Demo</h1>
+
+<h2>Dashboard KPIs</h2>
+<div class="kpi-box">Gesamt-Umsatz: €<span id="total-revenue">0</span></div>
+<div class="kpi-box">Gesamt-Verkäufe: <span id="total-sales">0</span></div>
+
+<h2>30-Tage Content-Plan</h2>
+<table id="content-table">
+<tr><th>Tag</th><th>Video Typ</th><th>Hook / Idee</th><th>Status</th></tr>
+</table>
+
+<h2>Umsatz-Tracking</h2>
+<table id="sales-table">
+<tr><th>Datum</th><th>Version</th><th>Preis (€)</th><th>Anzahl Verkäufe</th><th>Umsatz (€)</th></tr>
+<tr><td>2026-01-01</td><td>Basis</td><td>19.9</td><td><input type="number" value="5" oninput="updateRevenue(this)"></td><td>99.5</td></tr>
+<tr><td>2026-01-01</td><td>PRO</td><td>49</td><td><input type="number" value="2" oninput="updateRevenue(this)"></td><td>98</td></tr>
+</table>
+
+<h2>Reminder Simulation</h2>
+<button onclick="showReminder()">Termin-Erinnerung 1 Stunde vorher</button>
+
+<div id="reminder" class="reminder-popup">
+<span class="close-btn" onclick="closeReminder()">×</span>
+<p>Erinnerung: Meeting morgen um 10:00 Uhr</p>
+<p>Automatische Erinnerungen: 1 Stunde & 30 Minuten vorher</p>
+</div>
+
+<script>
+// 30-Tage Content-Plan erstellen
+for(let i=1;i<=30;i++){
+    let table = document.getElementById('content-table');
+    let row = table.insertRow();
+    let cell1 = row.insertCell(0); cell1.innerText=i;
+    let cell2 = row.insertCell(1); cell2.innerText="Video-Typ "+i;
+    let cell3 = row.insertCell(2); cell3.innerText="Hook / Idee "+i;
+    let cell4 = row.insertCell(3); 
+    let span = document.createElement('span');
+    span.className="status-Basis";
+    span.innerText="Basis";
+    span.onclick=function(){toggleStatus(this)};
+    cell4.appendChild(span);
+}
+
+// Toggle Status
+function toggleStatus(el) {
+    if(el.className=="status-Basis") { el.className="status-PRO"; el.innerText="PRO"; }
+    else if(el.className=="status-PRO") { el.className="status-Veroeffentlicht"; el.innerText="Veröffentlicht"; }
+    else { el.className="status-Basis"; el.innerText="Basis"; }
+}
+
+// Reminder Popup
+function showReminder() { document.getElementById('reminder').style.display='block'; }
+function closeReminder() { document.getElementById('reminder').style.display='none'; }
+
+// Umsatz Update
+function updateRevenue(el){
+    let row = el.parentElement.parentElement;
+    let price = parseFloat(row.cells[2].innerText);
+    let quantity = parseFloat(el.value)||0;
+    row.cells[4].innerText = (price*quantity).toFixed(2);
+    updateKPIs();
+}
+
+// KPIs Update
+function updateKPIs(){
+    let table = document.getElementById('sales-table');
+    let totalRev=0, totalSales=0;
+    for(let i=1;i<table.rows.length;i++){
+        totalRev += parseFloat(table.rows[i].cells[4].innerText);
+        totalSales += parseFloat(table.rows[i].cells[3].children[0].value);
+    }
+    document.getElementById('total-revenue').innerText = totalRev.toFixed(2);
+    document.getElementById('total-sales').innerText = totalSales;
+}
+
+// Initial KPI calculation
+updateKPIs();
+</script>
+
+</body>
+</html>
